@@ -1,0 +1,37 @@
+# ros / colcon / catkin
+build/
+install/
+log/
+devel/
+*.bag
+*.db3
+*.mcap
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ml weights and datasets
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.parquet
+data/
+checkpoints/
+outputs/
+
+# web
+node_modules/
+dist/
+.vite/
+
+# env and editor
+.env
+.vscode/
+.idea/
+*.swp
+.DS_Store
