@@ -1,0 +1,28 @@
+<launch>
+  <include file="$(find gazebo_ros)/launch/empty_world.launch" />
+
+  <param name="robot_description" command="cat $(find robot_arm_urdf)/urdf/robot_arm_urdf.urdf" />
+
+  <node name="urdf_spawner" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen"
+        args="-urdf -model utsgajelas -param robot_description -z 0.0"/>
+
+  <rosparam file="$(find robot_arm_urdf)/config/controllers.yaml" command="load"/>
+
+  <node name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false"
+        output="screen" ns="/robot_arm_urdf" 
+        args="joint_state_controller 
+              joint_1_position_controller 
+              joint_2_position_controller 
+              joint_3_position_controller 
+              joint_4_position_controller 
+              joint_5_position_controller 
+              joint_6_position_controller 
+              joint_7_position_controller"/>
+              
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="screen">
+    <remap from="/joint_states" to="/robot_arm_urdf/joint_states" />
+  </node>
+x``
+  <node name="spawn_green_box" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen"
+        args="-sdf -file $(find robot_arm_urdf)/green_box.sdf -model target_hijau -x 0.4 -y 0.0 -z 0.95" />
+</launch>
