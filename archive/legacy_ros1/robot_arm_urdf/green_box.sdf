@@ -1,0 +1,42 @@
+<?xml version='1.0'?>
+<sdf version='1.7'>
+  <model name='green_box'>
+    <static>false</static> 
+    <link name='link'>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.00002667</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00002667</iyy>
+          <iyz>0</iyz>
+          <izz>0.00002667</izz>
+        </inertia>
+      </inertial>
+      
+      <collision name='collision'>
+        <geometry>
+          <box>
+            <size>0.04 0.04 0.04</size> 
+          </box>
+        </geometry>
+      </collision>
+      
+      <visual name='visual'>
+        <geometry>
+          <box>
+            <size>0.04 0.04 0.04</size>
+          </box>
+        </geometry>
+        <material>
+          <script>
+            <name>Gazebo/Green</name>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+          </script>
+        </material>
+      </visual>
+      
+    </link>
+  </model>
+</sdf>
