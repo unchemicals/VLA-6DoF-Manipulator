@@ -1,0 +1,29 @@
+arm_group_controller:
+  type: position_controllers/JointTrajectoryController
+  joints:
+    - joint_1
+    - joint_2
+    - joint_3
+    - joint_4
+    - joint_5
+  constraints:
+    goal_time: 5.0
+    stopped_velocity_tolerance: 0.05
+    joint_1: {trajectory: 0.2, goal: 0.05}
+    joint_2: {trajectory: 0.2, goal: 0.05}
+    joint_3: {trajectory: 0.2, goal: 0.05}
+    joint_4: {trajectory: 0.2, goal: 0.05}
+    joint_5: {trajectory: 0.2, goal: 0.05}
+
+gripper_group_controller:
+  type: position_controllers/JointTrajectoryController
+  joints:
+    - joint_6
+    - joint_7
+  # Tolerance longgar: pas gripper nutup ke box, jari kehalang box -> gak nyampe
+  # target persis. Tanpa ini controller abort (GOAL_TOLERANCE_VIOLATED).
+  constraints:
+    goal_time: 3.0
+    stopped_velocity_tolerance: 0.1
+    joint_6: {trajectory: 0.1, goal: 0.04}
+    joint_7: {trajectory: 0.1, goal: 0.04}
