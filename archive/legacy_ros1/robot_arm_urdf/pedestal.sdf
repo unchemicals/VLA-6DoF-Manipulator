@@ -1,0 +1,31 @@
+<?xml version='1.0'?>
+<sdf version='1.7'>
+  <!-- Dudukan/fixture statis buat naikin box ke ketinggian yg kejangkau lengan.
+       Tinggi 0.13 m; ditaruh di atas meja (top meja z=0.90) -> permukaan atas z=1.03.
+       Warna abu-abu biar gak ke-deteksi sbg objek hijau oleh vision_node. -->
+  <model name='pedestal'>
+    <static>true</static>
+    <link name='link'>
+      <collision name='collision'>
+        <geometry>
+          <box>
+            <size>0.20 0.20 0.13</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name='visual'>
+        <geometry>
+          <box>
+            <size>0.20 0.20 0.13</size>
+          </box>
+        </geometry>
+        <material>
+          <script>
+            <name>Gazebo/Grey</name>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+          </script>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,15 @@
+<launch>
+  <include file="$(find robot_arm_moveit_config)/launch/demo_gazebo.launch" />
+
+  <!-- Dudukan statis (top z=1.03) biar box naik ke ketinggian yg kejangkau lengan -->
+  <node name="spawn_pedestal" pkg="gazebo_ros" type="spawn_model"
+        args="-sdf -file $(find robot_arm_urdf)/pedestal.sdf -model pedestal -x 0.6 -y 0.0 -z 0.965" />
+
+  <!-- Box hijau di atas dudukan: center rest z~1.05 -->
+  <node name="spawn_target" pkg="gazebo_ros" type="spawn_model"
+        args="-sdf -file $(find robot_arm_urdf)/green_box.sdf -model green_box -x 0.6 -y 0.0 -z 1.07" />
+
+  <node name="mata_robot" pkg="robot_arm_urdf" type="vision_node.py" output="screen" />
+
+  <node name="otak_robot" pkg="robot_arm_urdf" type="pick_and_place.py" output="screen" launch-prefix="bash -c 'sleep 10; $0 $@' " />
+</launch>
