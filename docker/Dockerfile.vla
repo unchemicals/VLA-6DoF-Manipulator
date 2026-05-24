@@ -1,0 +1,30 @@
+# cuda container for smolvla inference and fastapi websocket bridge
+# kept separate from ros2 humble so pytorch/lerobot deps dont clash with ros python
+FROM nvidia/cuda:12.1.1-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.10 \
+    python3-pip \
+    python3.10-venv \
+    git \
+    ffmpeg \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ln -sf /usr/bin/python3.10 /usr/bin/python && \
+    pip3 install --no-cache-dir --upgrade pip
+
+WORKDIR /app
+
+COPY docker/requirements_vla.txt /app/requirements_vla.txt
+
+# install torch with cu121 wheel first
+RUN pip3 install --no-cache-dir \
+    torch torchvision --index-url https://download.pytorch.org/whl/cu121 && \
+    pip3 install --no-cache-dir -r /app/requirements_vla.txt
+
+CMD ["bash"]

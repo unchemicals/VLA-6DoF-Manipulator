@@ -1,0 +1,16 @@
+# inference + dataset tools (smolvla via lerobot)
+lerobot
+transformers>=4.46.0
+accelerate
+huggingface-hub
+safetensors
+numpy<2.0
+pillow
+opencv-python-headless
+pyzmq
+
+# web bridge
+fastapi
+uvicorn[standard]
+websockets
+pydantic
