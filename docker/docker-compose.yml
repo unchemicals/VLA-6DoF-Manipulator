@@ -1,0 +1,54 @@
+# run from repo root: docker compose -f docker/docker-compose.yml up -d
+services:
+  ros2_sim:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ros2
+    container_name: vla_ros2_sim
+    network_mode: host
+    ipc: host
+    tty: true
+    stdin_open: true
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      # egl headless rendering for gazebo cameras without spinning up gz-gui
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+    volumes:
+      - ../ros2_ws:/ros2_ws
+      - ../archive:/archive:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  vla_server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.vla
+    container_name: vla_inference
+    network_mode: host
+    ipc: host
+    tty: true
+    stdin_open: true
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+      - BRIDGE_PORT=${BRIDGE_PORT:-8000}
+    volumes:
+      - ../vla_server:/app/vla_server
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  hf_cache:
