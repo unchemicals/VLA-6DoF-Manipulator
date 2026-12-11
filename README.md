@@ -54,6 +54,6 @@ docker exec -it vla_inference bash
 
 - **Phase 0** (ROS 1 audit & asset classification): done
 - **Phase 1** (monorepo structure & Docker Compose setup): done
-- **Phase 2** (UR5e + Robotiq 2F-85 in headless Gazebo Fortress + MoveIt 2): next
-- **Phase 3** (MoveIt 2 synthetic dataset + SmolVLA fine-tuning & inference): planned
+- **Phase 2** (UR5e + Robotiq 2F-85 in headless Gazebo Fortress + MoveIt 2): done (9/9 randomized tabletop pick-and-place verified, < 1 GB sim VRAM)
+- **Phase 3** (MoveIt 2 synthetic dataset + SmolVLA fine-tuning & inference): next
 - **Phase 4** (FastAPI bridge + Three.js portfolio + Cloudflare Tunnel + Offline Replay): planned

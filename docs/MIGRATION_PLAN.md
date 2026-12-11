@@ -34,12 +34,12 @@ Rather than patching a 5-DoF CAD export without the original `.SLDASM` source, t
 - [x] Add `Dockerfile.vla` (CUDA 12.1 + PyTorch + LeRobot/SmolVLA + FastAPI)
 - [x] Add `docker-compose.yml` with NVIDIA GPU passthrough
 
-### Phase 2 - ROS 2 + Headless Gazebo + MoveIt 2
-- [ ] Set up `manipulator_description` with UR5e + Robotiq 2F-85 Xacro, workbench, color cubes, and dual cameras (overhead + wrist at `256x256`)
-- [ ] Configure `gz_ros2_control` joint trajectory controllers and gripper friction/contact parameters
-- [ ] Launch Gazebo Fortress headless with `ros_gz_bridge` for `/clock`, camera images, and object reset services
-- [ ] Set up MoveIt 2 (`manipulator_moveit_config`) and verify reliable top-down SE(3) grasps across the full tabletop without any pedestal
-- [ ] Verify VRAM stays under 1 GB for the sim container on RTX 4050
+### Phase 2 - ROS 2 + Headless Gazebo + MoveIt 2 (done)
+- [x] Set up `manipulator_description` with UR5e + Robotiq 2F-85 Xacro, workbench, color cubes, and dual cameras (overhead + wrist at `256x256`)
+- [x] Configure `gz_ros2_control` joint trajectory controllers and gripper friction/contact parameters
+- [x] Launch Gazebo Fortress headless with `ros_gz_bridge` for `/clock`, camera images, and object reset services
+- [x] Set up MoveIt 2 (`manipulator_moveit_config`) and verify reliable top-down SE(3) grasps across the full tabletop without any pedestal
+- [x] Verify VRAM stays under 1 GB for the sim container on RTX 4050
 
 ### Phase 3 - Synthetic Data Collection & SmolVLA
 - [ ] Build automated MoveIt 2 pick-and-place script (`manipulator_tasks/data_collector.py`) with randomized cube colors/poses
