@@ -9,6 +9,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.10 \
     python3-pip \
     python3.10-venv \
+    python3.10-dev \
+    build-essential \
+    linux-libc-dev \
     git \
     ffmpeg \
     libgl1 \
@@ -22,9 +25,7 @@ WORKDIR /app
 
 COPY docker/requirements_vla.txt /app/requirements_vla.txt
 
-# install torch with cu121 wheel first
-RUN pip3 install --no-cache-dir \
-    torch torchvision --index-url https://download.pytorch.org/whl/cu121 && \
-    pip3 install --no-cache-dir -r /app/requirements_vla.txt
+# lerobot installs torch>=2.2.1 (2.7.x CUDA wheels) directly; avoid double-downloading torch
+RUN pip3 install --no-cache-dir -r /app/requirements_vla.txt
 
 CMD ["bash"]
