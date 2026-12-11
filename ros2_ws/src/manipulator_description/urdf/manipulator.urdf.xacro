@@ -41,8 +41,8 @@
   <xacro:manipulator_ros2_control prefix="$(arg prefix)"/>
 
   <gazebo>
-    <plugin filename="libign_ros2_control-system.so"
-            name="ign_ros2_control::IgnitionROS2ControlPlugin">
+    <plugin filename="libgz_ros2_control-system.so"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(arg controllers_file)</parameters>
     </plugin>
   </gazebo>

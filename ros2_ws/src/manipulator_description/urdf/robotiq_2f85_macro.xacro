@@ -72,14 +72,14 @@
       </inertial>
     </link>
 
-    <!-- jari kiri: gerak translasi sepanjang +Y dari 0.0 (tutup) sampai 0.0425 m (buka penuh) -->
+    <!-- jari kiri: gerak translasi sepanjang +Y; beri margin limit aman agar DART tidak mengunci di hard stop -->
     <joint name="${prefix}gripper_left_finger_joint" type="prismatic">
       <origin xyz="0 0 0.080" rpy="0 0 0"/>
       <parent link="${prefix}gripper_base_link"/>
       <child link="${prefix}gripper_left_finger_link"/>
       <axis xyz="0 1 0"/>
-      <limit lower="0.0" upper="0.0425" effort="40.0" velocity="0.15"/>
-      <dynamics damping="2.0" friction="0.2"/>
+      <limit lower="-0.002" upper="0.046" effort="60.0" velocity="0.20"/>
+      <dynamics damping="0.1" friction="0.0"/>
     </joint>
 
     <link name="${prefix}gripper_left_finger_link">
@@ -90,10 +90,11 @@
         </geometry>
         <material name="${prefix}robotiq_silver"/>
       </visual>
+      <!-- collision batang diberi celah 4 mm dari housing supaya bebas kontak palsu di DART -->
       <collision>
-        <origin xyz="0 0.014 0.024" rpy="0 0 0"/>
+        <origin xyz="0 0.014 0.026" rpy="0 0 0"/>
         <geometry>
-          <box size="0.022 0.012 0.048"/>
+          <box size="0.022 0.012 0.044"/>
         </geometry>
       </collision>
       <!-- rubber pad datar di sisi dalam jari; permukaan dalam ada di y = +0.0005 saat joint = 0 -->
@@ -123,8 +124,8 @@
       <parent link="${prefix}gripper_base_link"/>
       <child link="${prefix}gripper_right_finger_link"/>
       <axis xyz="0 -1 0"/>
-      <limit lower="0.0" upper="0.0425" effort="40.0" velocity="0.15"/>
-      <dynamics damping="2.0" friction="0.2"/>
+      <limit lower="-0.002" upper="0.046" effort="60.0" velocity="0.20"/>
+      <dynamics damping="0.1" friction="0.0"/>
     </joint>
 
     <link name="${prefix}gripper_right_finger_link">
@@ -136,9 +137,9 @@
         <material name="${prefix}robotiq_silver"/>
       </visual>
       <collision>
-        <origin xyz="0 -0.014 0.024" rpy="0 0 0"/>
+        <origin xyz="0 -0.014 0.026" rpy="0 0 0"/>
         <geometry>
-          <box size="0.022 0.012 0.048"/>
+          <box size="0.022 0.012 0.044"/>
         </geometry>
       </collision>
       <visual>
@@ -174,11 +175,11 @@
     <link name="${prefix}tcp_link"/>
 
     <!--
-      kamera wrist dipasang di sisi -X coupler (bidang XZ, y=0) agar kedua jari terlihat simetris
-      kiri-kanan. pitch -1.15 rad mengarahkan sumbu +X sensor kamera tepat ke titik tcp_link.
+      kamera wrist dipasang di tepi depan-bawah housing (z=0.092, sejajar pangkal jari) agar
+      bebas oklusi housing dan menampilkan kedua finger pads + kubus simetris di tengah frame.
     -->
     <joint name="${prefix}wrist_camera_joint" type="fixed">
-      <origin xyz="-0.052 0.0 0.032" rpy="0 -1.15 0"/>
+      <origin xyz="-0.048 0.0 0.092" rpy="0 -1.22 0"/>
       <parent link="${prefix}gripper_coupler_link"/>
       <child link="${prefix}wrist_camera_link"/>
     </joint>

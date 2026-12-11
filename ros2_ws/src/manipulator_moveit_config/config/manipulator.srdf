@@ -13,12 +13,12 @@
 
   <end_effector name="robotiq_2f85" parent_link="tool0" group="gripper" parent_group="arm"/>
 
-  <!-- pose siap di atas meja dengan gripper mengarah lurus ke bawah -->
+  <!-- pose siap di atas meja dengan gripper mengarah lurus ke bawah dan tidak menutupi kamera -->
   <group_state name="ready" group="arm">
     <joint name="shoulder_pan_joint" value="0.0"/>
-    <joint name="shoulder_lift_joint" value="-1.5708"/>
-    <joint name="elbow_joint" value="1.5708"/>
-    <joint name="wrist_1_joint" value="-1.5708"/>
+    <joint name="shoulder_lift_joint" value="-1.75"/>
+    <joint name="elbow_joint" value="1.65"/>
+    <joint name="wrist_1_joint" value="-1.47"/>
     <joint name="wrist_2_joint" value="-1.5708"/>
     <joint name="wrist_3_joint" value="0.0"/>
   </group_state>

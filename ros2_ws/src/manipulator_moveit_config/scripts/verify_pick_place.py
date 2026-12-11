@@ -16,10 +16,12 @@ from moveit_msgs.msg import (
     MoveItErrorCodes,
     OrientationConstraint,
     PositionConstraint,
+    PositionIKRequest,
 )
-from moveit_msgs.srv import GetCartesianPath
+from moveit_msgs.srv import GetCartesianPath, GetPositionIK
 from rclpy.action import ActionClient
 from rclpy.node import Node
+from sensor_msgs.msg import JointState
 from shape_msgs.msg import SolidPrimitive
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
@@ -33,7 +35,7 @@ ARM_JOINTS = (
     "wrist_2_joint",
     "wrist_3_joint",
 )
-READY_JOINTS = (0.0, -1.5708, 1.5708, -1.5708, -1.5708, 0.0)
+READY_JOINTS = (0.0, -1.75, 1.65, -1.47, -1.5708, 0.0)
 
 GRIPPER_OPEN = 0.0425
 # kubus 45 mm (setengah = 22.5 mm); target 20.5 mm memberi squeeze 1.5 mm per sisi pada DART
@@ -73,6 +75,7 @@ class PickPlaceVerifier(Node):
         self.gripper_ac = ActionClient(self, FollowJointTrajectory, "/gripper_controller/follow_joint_trajectory")
 
         self.cartesian_cli = self.create_client(GetCartesianPath, "/compute_cartesian_path")
+        self.ik_cli = self.create_client(GetPositionIK, "/compute_ik")
         self.randomize_cli = self.create_client(Trigger, "/scene/randomize_cubes")
         self.reset_cli = self.create_client(Trigger, "/scene/reset_cubes")
 
@@ -100,6 +103,7 @@ class PickPlaceVerifier(Node):
 
         for name, client in [
             ("compute_cartesian_path", self.cartesian_cli),
+            ("compute_ik", self.ik_cli),
             ("randomize_cubes", self.randomize_cli),
         ]:
             if not client.wait_for_service(timeout_sec=20.0):
@@ -164,7 +168,44 @@ class PickPlaceVerifier(Node):
 
         return self._send_move_group(goal)
 
+    def compute_ik(self, pose: Pose, seed_joints=READY_JOINTS):
+        # hitung IK SE(3) dengan seed elbow-up agar cabang kinematika konsisten dan jauh dari singularitas
+        req = GetPositionIK.Request()
+        ik_req = PositionIKRequest()
+        ik_req.group_name = "arm"
+        ik_req.ik_link_name = "tcp_link"
+        ik_req.avoid_collisions = True
+        ik_req.timeout = Duration(sec=1, nanosec=0)
+
+        ps = PoseStamped()
+        ps.header.frame_id = "world"
+        ps.pose = pose
+        ik_req.pose_stamped = ps
+
+        js = JointState()
+        js.name = list(ARM_JOINTS)
+        js.position = [float(v) for v in seed_joints]
+        ik_req.robot_state.joint_state = js
+
+        req.ik_request = ik_req
+        fut = self.ik_cli.call_async(req)
+        rclpy.spin_until_future_complete(self, fut, timeout_sec=5.0)
+        res = fut.result()
+        if res is None or res.error_code.val != MoveItErrorCodes.SUCCESS:
+            return None
+
+        sol_map = dict(zip(res.solution.joint_state.name, res.solution.joint_state.position))
+        return [sol_map[j] for j in ARM_JOINTS]
+
     def move_to_pose(self, pose: Pose, vel_scale: float = 0.35, acc_scale: float = 0.30) -> bool:
+        # utamakan IK ber-seed elbow-up lalu plan joint-space supaya OMPL tidak memilih cabang siku terbalik
+        ik_joints = self.compute_ik(pose, seed_joints=READY_JOINTS)
+        if ik_joints is not None:
+            for _ in range(2):
+                if self.move_to_joints(ik_joints, vel_scale=vel_scale, acc_scale=acc_scale):
+                    return True
+                self.spin_wait(0.2)
+
         goal = MoveGroup.Goal()
         req = goal.request
         req.group_name = "arm"
@@ -175,7 +216,7 @@ class PickPlaceVerifier(Node):
         req.max_velocity_scaling_factor = vel_scale
         req.max_acceleration_scaling_factor = acc_scale
 
-        # kunci posisi & orientasi penuh SE(3) pada tcp_link di frame world
+        # fallback ke pose constraint penuh SE(3) jika seed IK tidak menemukan solusi
         pos_c = PositionConstraint()
         pos_c.header.frame_id = "world"
         pos_c.link_name = "tcp_link"
@@ -225,7 +266,8 @@ class PickPlaceVerifier(Node):
         return True
 
     def move_cartesian(self, waypoints, vel_scale: float = 0.25, acc_scale: float = 0.20) -> bool:
-        # gerak lurus presisi untuk turun mengambil kubus & mengangkatnya tanpa menyenggol samping
+        # beri jeda singkat agar state joint stabil sebelum menghitung lintasan lurus
+        self.spin_wait(0.15)
         req = GetCartesianPath.Request()
         req.header.frame_id = "world"
         req.group_name = "arm"
@@ -243,12 +285,18 @@ class PickPlaceVerifier(Node):
             self.get_logger().warn(f"cartesian path tidak penuh (fraction={frac:.2f})")
             return False
 
-        # skala ulang timestamp trajectory agar gerak turun/naik halus dan tidak memicu slip
+        # skala ulang timestamp trajectory dan pastikan strictly increasing agar lolos validasi MoveIt 2
         traj = res.solution
         scale = 1.0 / max(vel_scale, 0.05)
-        for pt in traj.joint_trajectory.points:
-            total = (pt.time_from_start.sec + pt.time_from_start.nanosec * 1e-9) * scale
-            pt.time_from_start = Duration(sec=int(total), nanosec=int((total - int(total)) * 1e9))
+        prev_t = -1.0
+        for idx, pt in enumerate(traj.joint_trajectory.points):
+            t = (pt.time_from_start.sec + pt.time_from_start.nanosec * 1e-9) * scale
+            if idx == 0:
+                t = 0.0
+            elif t <= prev_t + 0.01:
+                t = prev_t + 0.02
+            prev_t = t
+            pt.time_from_start = Duration(sec=int(t), nanosec=int((t - int(t)) * 1e9))
             pt.velocities = [v / scale for v in pt.velocities]
             pt.accelerations = [a / (scale * scale) for a in pt.accelerations]
 
