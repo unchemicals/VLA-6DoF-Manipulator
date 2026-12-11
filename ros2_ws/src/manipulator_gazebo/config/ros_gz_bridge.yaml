@@ -1,0 +1,37 @@
+# jembatan topic Gazebo Fortress <-> ROS 2 Humble (satu arah GZ -> ROS biar ringan)
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "ignition.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/cameras/overhead/image_raw"
+  gz_topic_name: "/cameras/overhead/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "ignition.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/cameras/overhead/camera_info"
+  gz_topic_name: "/cameras/overhead/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "ignition.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/cameras/wrist/image_raw"
+  gz_topic_name: "/cameras/wrist/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "ignition.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/cameras/wrist/camera_info"
+  gz_topic_name: "/cameras/wrist/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "ignition.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# pose ground-truth entitas dinamis di world untuk evaluasi grasp & sinkronisasi Three.js
+- ros_topic_name: "/scene/gz_poses"
+  gz_topic_name: "/world/tabletop_world/dynamic_pose/info"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "ignition.msgs.Pose_V"
+  direction: GZ_TO_ROS
